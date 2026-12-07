@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📈 ETL Streaming Financeiro
+# ETL Streaming Financeiro
 
 ### Kafka · PySpark Structured Streaming · Delta Lake · Arquitetura Medalhão · SCD Tipo 2
 
@@ -16,18 +16,18 @@ Tudo roda em **Docker**.
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-[Arquitetura](#-arquitetura) •
-[Fontes](#-fontes-de-dados) •
-[Medalhão](#-arquitetura-medalhão) •
-[Modelo dimensional](#-modelo-dimensional) •
-[Como executar](#-como-executar) •
-[Documentação](#-documentação)
+[Arquitetura](#arquitetura) •
+[Fontes](#fontes-de-dados) •
+[Medalhão](#arquitetura-medalhão) •
+[Modelo dimensional](#modelo-dimensional) •
+[Como executar](#como-executar) •
+[Documentação](#documentação)
 
 </div>
 
 ---
 
-## 🎯 Visão geral
+## Visão geral
 
 | | |
 |---|---|
@@ -40,19 +40,19 @@ Tudo roda em **Docker**.
 
 ---
 
-## 🏗 Arquitetura
+## Arquitetura
 
 ```mermaid
 flowchart LR
-    subgraph FONTES["🌐 Fontes de dados"]
+    subgraph FONTES["Fontes de dados"]
         direction TB
-        BCB["🏦 Banco Central<br/>SGS · PTAX"]
-        MACRO["🌎 World Bank<br/>US Treasury · FRED"]
-        WS["⚡ WebSockets<br/>Coinbase · Binance<br/>Kraken · Blockchain.com"]
-        REST["🔁 REST polling<br/>CoinGecko · Mempool.space"]
+        BCB["Banco Central<br/>SGS · PTAX"]
+        MACRO["World Bank<br/>US Treasury · FRED"]
+        WS["WebSockets<br/>Coinbase · Binance<br/>Kraken · Blockchain.com"]
+        REST["REST polling<br/>CoinGecko · Mempool.space"]
     end
 
-    subgraph PROD["🐍 Produtores Python"]
+    subgraph PROD["Produtores Python"]
         direction TB
         P1[producer-referencias]
         P2[producer-macro]
@@ -61,7 +61,7 @@ flowchart LR
         P5[producer-cripto-rest]
     end
 
-    subgraph KAFKA["📨 Apache Kafka (KRaft)"]
+    subgraph KAFKA["Apache Kafka (KRaft)"]
         direction TB
         T1[(ref.*)]
         T2[(macro.observacoes)]
@@ -69,16 +69,16 @@ flowchart LR
         T4[(cripto.*)]
     end
 
-    subgraph SPARK["🔥 PySpark Structured Streaming + Delta Lake"]
+    subgraph SPARK["PySpark Structured Streaming + Delta Lake"]
         direction TB
-        BR["🥉 BRONZE<br/>eventos brutos"]
-        SI["🥈 SILVER<br/>tipado · deduplicado<br/>+ quarentena"]
-        GO["🥇 GOLD<br/>dimensões SCD2 · fatos<br/>agregados · marts"]
+        BR["BRONZE<br/>eventos brutos"]
+        SI["SILVER<br/>tipado · deduplicado<br/>+ quarentena"]
+        GO["GOLD<br/>dimensões SCD2 · fatos<br/>agregados · marts"]
         BR --> SI --> GO
     end
 
-    PG[("🐘 PostgreSQL<br/>schema dw")]
-    BI["📊 BI / SQL<br/>DBeaver · Metabase · Power BI"]
+    PG[("PostgreSQL<br/>schema dw")]
+    BI["BI / SQL<br/>DBeaver · Metabase · Power BI"]
 
     BCB --> P2 & P3 & P1
     MACRO --> P2
@@ -102,9 +102,9 @@ flowchart LR
 | `kafka-ui` | Interface web para tópicos e mensagens | [`8088`](http://localhost:8088) |
 | `producer-*` (5) | Coletam das fontes e publicam JSON no Kafka | – |
 | `spark-master` / `spark-worker` | Cluster Spark standalone | [`8080`](http://localhost:8080) / [`8081`](http://localhost:8081) |
-| `spark-bronze` | Kafka → 🥉 bronze + quarentena | [`4040`](http://localhost:4040) |
-| `spark-gold-macro` | 🥈 silver + 🥇 gold de macro e câmbio (SCD2) | [`4041`](http://localhost:4041) |
-| `spark-gold-cripto` | 🥈 silver + 🥇 gold cripto (OHLCV em streaming) | [`4042`](http://localhost:4042) |
+| `spark-bronze` | Kafka → bronze + quarentena | [`4040`](http://localhost:4040) |
+| `spark-gold-macro` | silver + gold de macro e câmbio (SCD2) | [`4041`](http://localhost:4041) |
+| `spark-gold-cripto` | silver + gold cripto (OHLCV em streaming) | [`4042`](http://localhost:4042) |
 | `spark-analytics` | Marts analíticos + qualidade de dados (a cada 5 min) | [`4043`](http://localhost:4043) |
 | `spark-publisher` | Gold (Delta) → PostgreSQL (a cada 1 min) | [`4044`](http://localhost:4044) |
 | `postgres` | Data warehouse de consumo (`dw`) | `5432` |
@@ -112,49 +112,49 @@ flowchart LR
 
 ---
 
-## 🌐 Fontes de dados
+## Fontes de dados
 
 | Fonte | Tipo | Dados | Tópico | Frequência |
 |---|---|---|---|---|
-| 🏦 **BCB – SGS** | REST | Selic, CDI, IPCA, IGP-M, dólar, euro, IBC-Br | `macro.observacoes` | 10 min |
-| 🏦 **BCB – PTAX** | REST (OData) | Boletins de câmbio oficiais de 7 moedas + cadastro de moedas | `cambio.ptax.cotacoes` · `ref.moedas` | 5 min |
-| 🟦 **Coinbase** | **WebSocket** | Negócios (`matches`) BTC-USD, ETH-USD | `cripto.trades` | tempo real |
-| 🟨 **Binance** | **WebSocket** | Negócios (`@trade`) BTCUSDT, ETHUSDT | `cripto.trades` | tempo real |
-| 🟪 **Kraken** | **WebSocket** v2 | Negócios (`trade`) BTC/USD, ETH/USD | `cripto.trades` | tempo real |
-| ⛓ **Blockchain.com** | **WebSocket** | Transações Bitcoin não confirmadas | `cripto.btc.transacoes` | tempo real |
-| 🦎 **CoinGecko** | REST | Preço, market cap e ranking de 8 criptoativos (USD/BRL) | `cripto.precos` · `ref.criptoativos` | 60 s |
-| 🧱 **Mempool.space** | REST | Tamanho do mempool e taxas recomendadas | `cripto.btc.mempool` | 30 s |
-| 🌎 **World Bank** | REST | PIB e inflação anual (Brasil e EUA) | `macro.observacoes` | 24 h |
-| 🇺🇸 **US Treasury** | REST | Dívida pública total (*Debt to the Penny*) | `macro.observacoes` | 6 h |
-| 🇺🇸 **FRED** *(chave opcional)* | REST | Fed Funds, Treasury 10a, BRL/USD, CPI | `macro.observacoes` | 1 h |
+| **BCB – SGS** | REST | Selic, CDI, IPCA, IGP-M, dólar, euro, IBC-Br | `macro.observacoes` | 10 min |
+| **BCB – PTAX** | REST (OData) | Boletins de câmbio oficiais de 7 moedas + cadastro de moedas | `cambio.ptax.cotacoes` · `ref.moedas` | 5 min |
+| **Coinbase** | **WebSocket** | Negócios (`matches`) BTC-USD, ETH-USD | `cripto.trades` | tempo real |
+| **Binance** | **WebSocket** | Negócios (`@trade`) BTCUSDT, ETHUSDT | `cripto.trades` | tempo real |
+| **Kraken** | **WebSocket** v2 | Negócios (`trade`) BTC/USD, ETH/USD | `cripto.trades` | tempo real |
+| **Blockchain.com** | **WebSocket** | Transações Bitcoin não confirmadas | `cripto.btc.transacoes` | tempo real |
+| **CoinGecko** | REST | Preço, market cap e ranking de 8 criptoativos (USD/BRL) | `cripto.precos` · `ref.criptoativos` | 60 s |
+| **Mempool.space** | REST | Tamanho do mempool e taxas recomendadas | `cripto.btc.mempool` | 30 s |
+| **World Bank** | REST | PIB e inflação anual (Brasil e EUA) | `macro.observacoes` | 24 h |
+| **US Treasury** | REST | Dívida pública total (*Debt to the Penny*) | `macro.observacoes` | 6 h |
+| **FRED** *(chave opcional)* | REST | Fed Funds, Treasury 10a, BRL/USD, CPI | `macro.observacoes` | 1 h |
 
 > As fontes cripto e macro globais vêm da lista [conduktor/public-streaming-api](https://github.com/conduktor/public-streaming-api).
 > Detalhes de cada endpoint, limites e mapeamentos estão em [docs/02-fontes-de-dados.md](docs/02-fontes-de-dados.md).
 
 ---
 
-## 🏅 Arquitetura medalhão
+## Arquitetura medalhão
 
 ```mermaid
 flowchart LR
-    K[["📨 Kafka<br/>9 tópicos"]] -->|readStream kafka<br/>exactly-once| B
+    K[["Kafka<br/>9 tópicos"]] -->|readStream kafka<br/>exactly-once| B
 
-    subgraph B["🥉 BRONZE — imutável"]
+    subgraph B["BRONZE — imutável"]
         B1["eventos_kafka<br/><i>particionado por tópico/data</i><br/>payload JSON original<br/>+ partição/offset/timestamp"]
     end
 
-    subgraph S["🥈 SILVER — confiável"]
+    subgraph S["SILVER — confiável"]
         S1["ref_indicadores · ref_moedas<br/>ref_criptoativos"]
         S2["observacoes_macro · cotacoes_ptax"]
         S3["trades_cripto · precos_cripto<br/>transacoes_btc · mempool_btc"]
-        Q["⚠️ _quarentena<br/>mensagens fora do contrato"]
+        Q["_quarentena<br/>mensagens fora do contrato"]
     end
 
-    subgraph G["🥇 GOLD — modelo de negócio"]
-        D["📐 Dimensões<br/>dim_tempo · dim_exchange<br/>dim_indicador · dim_moeda · dim_criptoativo <b>(SCD2)</b>"]
-        F["📊 Fatos<br/>indicador_economico · cotacao_cambio<br/>preco_cripto · negociacao_cripto<br/>transacao_btc · mempool_btc"]
-        A["⏱ Agregados streaming<br/>ohlcv_cripto_1min · transacoes_btc_1min"]
-        M["🧮 Marts + DQ<br/>indicadores_variacao · juro_real<br/>cambio_volatilidade · cripto_arbitragem<br/>cripto_resumo_diario · qualidade_dados"]
+    subgraph G["GOLD — modelo de negócio"]
+        D["Dimensões<br/>dim_tempo · dim_exchange<br/>dim_indicador · dim_moeda · dim_criptoativo <b>(SCD2)</b>"]
+        F["Fatos<br/>indicador_economico · cotacao_cambio<br/>preco_cripto · negociacao_cripto<br/>transacao_btc · mempool_btc"]
+        A["Agregados streaming<br/>ohlcv_cripto_1min · transacoes_btc_1min"]
+        M["Marts + DQ<br/>indicadores_variacao · juro_real<br/>cambio_volatilidade · cripto_arbitragem<br/>cripto_resumo_diario · qualidade_dados"]
     end
 
     B1 -->|from_json + validação| Q
@@ -167,16 +167,16 @@ flowchart LR
 
 | Camada | Conteúdo | Regras de escrita | Por quê |
 |---|---|---|---|
-| 🥉 **Bronze** | Cópia fiel do Kafka (payload como string + metadados de origem) | *Append-only*, nunca alterado | Reprocessamento total, auditoria, independência da retenção do Kafka |
-| 🥈 **Silver** | Dados tipados, validados e **deduplicados por chave natural** | `MERGE` idempotente (“último evento vence”) | Fonte confiável para qualquer consumo; reconstrução do gold |
-| ⚠️ **Quarentena** | Mensagens inválidas + motivo (`json_invalido`, `campo_obrigatorio_nulo`, ...) | *Append-only* | Nada é descartado em silêncio |
-| 🥇 **Gold** | Modelo estrela, agregados e marts | SCD2 `MERGE`, `MERGE` insert-only, *append* idempotente, *append* com watermark | Pronto para BI e análise |
+| **Bronze** | Cópia fiel do Kafka (payload como string + metadados de origem) | *Append-only*, nunca alterado | Reprocessamento total, auditoria, independência da retenção do Kafka |
+| **Silver** | Dados tipados, validados e **deduplicados por chave natural** | `MERGE` idempotente (“último evento vence”) | Fonte confiável para qualquer consumo; reconstrução do gold |
+| **Quarentena** | Mensagens inválidas + motivo (`json_invalido`, `campo_obrigatorio_nulo`, ...) | *Append-only* | Nada é descartado em silêncio |
+| **Gold** | Modelo estrela, agregados e marts | SCD2 `MERGE`, `MERGE` insert-only, *append* idempotente, *append* com watermark | Pronto para BI e análise |
 
 Detalhes: [docs/01-arquitetura.md](docs/01-arquitetura.md).
 
 ---
 
-## 📐 Modelo dimensional
+## Modelo dimensional
 
 ```mermaid
 erDiagram
@@ -194,8 +194,8 @@ erDiagram
 
     dim_indicador {
         bigint sk_indicador PK
-        string fonte NK
-        string codigo_serie NK
+        string fonte "NK (chave natural)"
+        string codigo_serie "NK (chave natural)"
         string nome "SCD2"
         string unidade "SCD2"
         string categoria "SCD2"
@@ -206,7 +206,7 @@ erDiagram
     }
     dim_moeda {
         bigint sk_moeda PK
-        string simbolo NK
+        string simbolo "NK (chave natural)"
         string nome "SCD2"
         string tipo_moeda "SCD2"
         timestamp valid_from
@@ -215,7 +215,7 @@ erDiagram
     }
     dim_criptoativo {
         bigint sk_criptoativo PK
-        string id_coingecko NK
+        string id_coingecko "NK (chave natural)"
         string simbolo "SCD2"
         string faixa_ranking "SCD2"
         timestamp valid_from
@@ -297,12 +297,12 @@ Dicionário de dados completo: [docs/04-modelo-dimensional.md](docs/04-modelo-di
 
 ---
 
-## 🔄 SCD tipo 2 em ação
+## SCD tipo 2 em ação
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant U as 👤 Você
+    participant U as Você
     participant P as producer-referencias
     participant K as Kafka (ref.indicadores)
     participant S as spark-gold-macro
@@ -319,7 +319,7 @@ sequenceDiagram
 
 ---
 
-## 🔥 PySpark no projeto
+## PySpark no projeto
 
 | Técnica | Onde |
 |---|---|
@@ -344,7 +344,7 @@ Catálogo comentado: [docs/06-pyspark.md](docs/06-pyspark.md).
 
 ---
 
-## 🚀 Como executar
+## Como executar
 
 ### Pré-requisitos
 
@@ -416,7 +416,7 @@ docker compose down -v       # para e APAGA Kafka, lakehouse e Postgres
 
 ---
 
-## 📁 Estrutura do repositório
+## Estrutura do repositório
 
 ```text
 etl_kafka/
@@ -424,7 +424,7 @@ etl_kafka/
 ├── .env.example                 # variáveis configuráveis
 ├── kafka/
 │   └── create-topics.sh         # criação idempotente dos tópicos
-├── producers/                   # 🐍 produtores Python (uma imagem, 5 serviços)
+├── producers/                   # produtores Python (uma imagem, 5 serviços)
 │   ├── config/
 │   │   ├── catalogo_indicadores.json   # catálogo → dim_indicador (SCD2)
 │   │   └── moedas_overrides.json       # overrides → dim_moeda (SCD2)
@@ -433,7 +433,7 @@ etl_kafka/
 │   │   ├── fontes/              # clientes BCB, World Bank, Treasury, FRED, CoinGecko, Mempool + mock
 │   │   └── streams/             # conectores WebSocket + normalizadores
 │   └── tests/
-├── spark/                       # 🔥 aplicações PySpark
+├── spark/                       # aplicações PySpark
 │   ├── Dockerfile               # Spark 3.5.3 + Kafka + Delta + JDBC
 │   ├── conf/spark-defaults.conf
 │   ├── apps/
@@ -448,12 +448,12 @@ etl_kafka/
 ├── postgres/
 │   ├── init/                    # DDL do schema dw + views
 │   └── consultas_exemplo.sql
-└── docs/                        # 📚 documentação detalhada
+└── docs/                        # documentação detalhada
 ```
 
 ---
 
-## 📚 Documentação
+## Documentação
 
 | # | Documento | Conteúdo |
 |---|---|---|
@@ -471,6 +471,6 @@ etl_kafka/
 
 <div align="center">
 
-Feito com ☕, 📨 Kafka e 🔥 PySpark.
+Feito com Kafka, PySpark e Delta Lake.
 
 </div>

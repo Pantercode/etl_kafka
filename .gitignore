@@ -1,0 +1,21 @@
+# Ambiente
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Dados locais (o lakehouse vive em volume Docker, mas evita commits acidentais)
+lakehouse/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# IDE / SO
+.idea/
+.DS_Store
+Thumbs.db

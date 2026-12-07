@@ -1,2 +1,10 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Scripts executados dentro de containers Linux DEVEM ter final de linha LF,
+# mesmo quando o repositório é clonado no Windows (core.autocrlf=true).
+*.sh        text eol=lf
+*.conf      text eol=lf
+*.sql       text eol=lf
+Dockerfile  text eol=lf
+*.py        text eol=lf

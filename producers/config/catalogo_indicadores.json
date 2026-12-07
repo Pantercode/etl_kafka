@@ -1,0 +1,113 @@
+{
+  "_descricao": "Catálogo de indicadores macroeconômicos. Cada entrada gera uma linha na dimensão dim_indicador (SCD2). Alterar nome/descricao/unidade/categoria/periodicidade/pais de um indicador existente cria uma NOVA VERSÃO na dimensão. O bloco 'mock' só é usado quando a fonte real está indisponível (SOURCE_MODE=mock|auto) e NÃO é publicado.",
+  "indicadores": [
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "432", "ativo": true,
+      "nome": "Meta Selic", "descricao": "Taxa de juros Selic - meta definida pelo Copom",
+      "unidade": "% a.a.", "periodicidade": "diaria", "categoria": "juros", "pais": "BRA",
+      "mock": {"base": 11.0, "vol": 0.05}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "11", "ativo": true,
+      "nome": "Selic diaria", "descricao": "Taxa de juros Selic efetiva diaria",
+      "unidade": "% a.d.", "periodicidade": "diaria", "categoria": "juros", "pais": "BRA",
+      "mock": {"base": 0.042, "vol": 0.05}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "12", "ativo": true,
+      "nome": "CDI diario", "descricao": "Taxa DI - Certificado de Deposito Interbancario",
+      "unidade": "% a.d.", "periodicidade": "diaria", "categoria": "juros", "pais": "BRA",
+      "mock": {"base": 0.041, "vol": 0.05}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "4389", "ativo": true,
+      "nome": "CDI anualizado", "descricao": "Taxa DI anualizada base 252",
+      "unidade": "% a.a.", "periodicidade": "diaria", "categoria": "juros", "pais": "BRA",
+      "mock": {"base": 10.9, "vol": 0.05}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "433", "ativo": true,
+      "nome": "IPCA mensal", "descricao": "Indice nacional de precos ao consumidor amplo - variacao mensal",
+      "unidade": "%", "periodicidade": "mensal", "categoria": "inflacao", "pais": "BRA",
+      "mock": {"base": 0.4, "vol": 0.6}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "189", "ativo": true,
+      "nome": "IGP-M mensal", "descricao": "Indice geral de precos do mercado - variacao mensal",
+      "unidade": "%", "periodicidade": "mensal", "categoria": "inflacao", "pais": "BRA",
+      "mock": {"base": 0.5, "vol": 0.8}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "1", "ativo": true,
+      "nome": "Dolar comercial (venda)", "descricao": "Taxa de cambio livre - Dolar americano (venda) - diario",
+      "unidade": "R$/US$", "periodicidade": "diaria", "categoria": "cambio", "pais": "BRA",
+      "mock": {"base": 5.2, "vol": 0.04}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "21619", "ativo": true,
+      "nome": "Euro (venda)", "descricao": "Taxa de cambio - Euro (venda)",
+      "unidade": "R$/EUR", "periodicidade": "diaria", "categoria": "cambio", "pais": "BRA",
+      "mock": {"base": 5.7, "vol": 0.04}
+    },
+    {
+      "fonte": "BCB-SGS", "codigo_serie": "24364", "ativo": true,
+      "nome": "IBC-Br dessazonalizado", "descricao": "Indice de Atividade Economica do Banco Central (com ajuste sazonal)",
+      "unidade": "indice", "periodicidade": "mensal", "categoria": "atividade", "pais": "BRA",
+      "mock": {"base": 150.0, "vol": 0.02}
+    },
+    {
+      "fonte": "WORLDBANK", "codigo_serie": "NY.GDP.MKTP.CD@BRA", "ativo": true,
+      "nome": "PIB Brasil (US$ correntes)", "descricao": "GDP (current US$) - Brazil",
+      "unidade": "US$", "periodicidade": "anual", "categoria": "atividade", "pais": "BRA",
+      "mock": {"base": 1.9e12, "vol": 0.1}
+    },
+    {
+      "fonte": "WORLDBANK", "codigo_serie": "FP.CPI.TOTL.ZG@BRA", "ativo": true,
+      "nome": "Inflacao anual Brasil", "descricao": "Inflation, consumer prices (annual %) - Brazil",
+      "unidade": "% a.a.", "periodicidade": "anual", "categoria": "inflacao", "pais": "BRA",
+      "mock": {"base": 5.0, "vol": 0.4}
+    },
+    {
+      "fonte": "WORLDBANK", "codigo_serie": "NY.GDP.MKTP.CD@USA", "ativo": true,
+      "nome": "PIB EUA (US$ correntes)", "descricao": "GDP (current US$) - United States",
+      "unidade": "US$", "periodicidade": "anual", "categoria": "atividade", "pais": "USA",
+      "mock": {"base": 2.5e13, "vol": 0.05}
+    },
+    {
+      "fonte": "WORLDBANK", "codigo_serie": "FP.CPI.TOTL.ZG@USA", "ativo": true,
+      "nome": "Inflacao anual EUA", "descricao": "Inflation, consumer prices (annual %) - United States",
+      "unidade": "% a.a.", "periodicidade": "anual", "categoria": "inflacao", "pais": "USA",
+      "mock": {"base": 3.0, "vol": 0.4}
+    },
+    {
+      "fonte": "TREASURY", "codigo_serie": "DEBT_TO_PENNY", "ativo": true,
+      "nome": "Divida publica total EUA", "descricao": "Total Public Debt Outstanding (Debt to the Penny)",
+      "unidade": "US$", "periodicidade": "diaria", "categoria": "fiscal", "pais": "USA",
+      "mock": {"base": 3.6e13, "vol": 0.01}
+    },
+    {
+      "fonte": "FRED", "codigo_serie": "DFF", "ativo": true,
+      "nome": "Fed Funds efetiva", "descricao": "Federal Funds Effective Rate",
+      "unidade": "% a.a.", "periodicidade": "diaria", "categoria": "juros", "pais": "USA",
+      "mock": {"base": 4.5, "vol": 0.03}
+    },
+    {
+      "fonte": "FRED", "codigo_serie": "DGS10", "ativo": true,
+      "nome": "Treasury 10 anos", "descricao": "Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity",
+      "unidade": "% a.a.", "periodicidade": "diaria", "categoria": "juros", "pais": "USA",
+      "mock": {"base": 4.2, "vol": 0.05}
+    },
+    {
+      "fonte": "FRED", "codigo_serie": "DEXBZUS", "ativo": true,
+      "nome": "BRL por USD (FRED)", "descricao": "Brazilian Reals to U.S. Dollar Spot Exchange Rate",
+      "unidade": "R$/US$", "periodicidade": "diaria", "categoria": "cambio", "pais": "BRA",
+      "mock": {"base": 5.2, "vol": 0.04}
+    },
+    {
+      "fonte": "FRED", "codigo_serie": "CPIAUCSL", "ativo": true,
+      "nome": "CPI EUA", "descricao": "Consumer Price Index for All Urban Consumers: All Items",
+      "unidade": "indice", "periodicidade": "mensal", "categoria": "inflacao", "pais": "USA",
+      "mock": {"base": 315.0, "vol": 0.01}
+    }
+  ]
+}

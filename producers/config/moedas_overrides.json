@@ -1,0 +1,4 @@
+{
+  "_descricao": "Sobrescreve atributos de moedas vindos da API PTAX/Moedas antes da publicação em ref.moedas. Útil para demonstrar o SCD2 da dim_moeda. Exemplo: {\"USD\": {\"nome\": \"Dolar dos EUA\"}}",
+  "moedas": {}
+}
